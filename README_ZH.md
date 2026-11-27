@@ -13,14 +13,14 @@
 
 ## 平台支持
 
-| 能力             | iOS | Android |
-| ---------------- | :-: | :-----: |
-| 嵌入组件         | ✅  |   ✅    |
-| 弹窗模式         | ✅  |   ✅    |
+| 能力               | iOS | Android |
+|--------------------|:---:|:-------:|
+| 嵌入组件           | ✅  |   ✅    |
+| 弹窗模式           | ✅  |   ✅    |
 | 中文 / 英文 / 粤语 | ✅  |   ✅    |
-| 私有化 apiServer | ✅  |   ✅    |
+| 私有化 apiServer   | ✅  |   ✅    |
 
-- iOS：`dx-captcha.xcframework` v5.4.18r（已随插件内置）
+- iOS：`dx-captcha.xcframework` v5.4.18r（已随插件内置，动态库，已剥离 bitcode）
 - Android：`dx-captcha-without-risk-v5.4.27r.aar`（已随插件内置，默认最小化模式不集成风控）
 
 ## 环境要求
@@ -52,8 +52,8 @@ dependencies:
 SDK 与资源包已在仓库内，无需额外操作：
 
 ```
-ios/Frameworks/dx-captcha.xcframework   # 验证码核心框架
-ios/Frameworks/DXCaptcha.bundle         # 验证码前端资源（缺失会白屏）
+ios/Frameworks/dx-captcha.xcframework   # 验证码核心框架（动态库，已剥离 bitcode）
+ios/Frameworks/DXCaptcha.bundle              # 验证码前端资源（缺失会白屏）
 ```
 
 `ios/dxcaptcha_flutter.podspec` 已完成以下配置：
@@ -245,24 +245,17 @@ fvm flutter run # 选择 iOS / Android 设备
 私有化域名配置。
 
 **iOS 验证码区域白屏**
-顶象 SDK 通过 `[NSBundle mainBundle]`（app 包根目录）加载 `DXCaptcha.bundle`。
-bundle 缺失时 WKWebView 加载空白页，表现为白屏。检查构建产物中 bundle 是否存在：
+SDK 通过 `[NSBundle mainBundle]`（app 包根目录）加载 `DXCaptcha.bundle`，缺失时
+WebView 渲染空白页。检查构建产物：
 
 ```bash
 ls build/ios/iphoneos/Runner.app/DXCaptcha.bundle
 ```
 
-如果 bundle 缺失（例如被打进了 `Frameworks/dxcaptcha_flutter.framework/` 内部），
-需要插件 podspec 声明 `static_framework = true`（已默认设置），然后重新执行
-`pod install` 并重新构建。bundle 缺失时插件会上报 `sdk_resource_missing` 错误，
-可通过日志快速定位。
-
-另一个触发 `load_fail` 的常见原因是 `protocol` 未配置：iOS SDK（v5.4.18r）低于
-v5.4.21 时该参数必填，缺失时 SDK 可能按 `http` 请求资源被 ATS 拦截。插件已自动
-注入默认值 `https:`，如需覆盖可通过 `extra: {'protocol': 'https:'}` 传入。
-
-**iOS 链接报 `Undefined symbol: _OBJC_CLASS_$_DXCaptchaViewV5`**
-见上文「符号链接插件的路径问题」。
+podspec 已设置 `static_framework = true` 确保 bundle 落在 app 根目录；若缺失，
+重新执行 `pod install` 并构建。bundle 缺失时插件上报 `sdk_resource_missing`。
+`load_fail` 也可能源于 `protocol` 未配置：iOS SDK 低于 v5.4.21（内置 v5.4.18r）
+时该参数必填；插件默认注入 `https:`，可通过 `extra: {'protocol': 'https:'}` 覆盖。
 
 ## License
 

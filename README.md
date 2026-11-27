@@ -15,14 +15,14 @@ Dart API across both platforms.
 
 ## Platform support
 
-| Capability          | iOS | Android |
-| ------------------- | :-: | :-----: |
-| Embedded widget     | ✅  |   ✅    |
-| Dialog mode         | ✅  |   ✅    |
+| Capability                    | iOS | Android |
+|-------------------------------|:---:|:-------:|
+| Embedded widget               | ✅  |   ✅    |
+| Dialog mode                   | ✅  |   ✅    |
 | Chinese / English / Cantonese | ✅  |   ✅    |
-| Private `apiServer` | ✅  |   ✅    |
+| Private `apiServer`           | ✅  |   ✅    |
 
-- iOS: `dx-captcha.xcframework` v5.4.18r (bundled with the plugin)
+- iOS: `dx-captcha.xcframework` v5.4.18r (bundled dynamic framework with bitcode stripped)
 - Android: `dx-captcha-without-risk-v5.4.27r.aar` bundled; minimal mode by default (no risk SDK)
 
 ## Requirements
@@ -54,8 +54,8 @@ dependencies:
 The SDK and its resource bundle are already in the repository — no extra steps:
 
 ```
-ios/Frameworks/dx-captcha.xcframework   # CAPTCHA core framework
-ios/Frameworks/DXCaptcha.bundle         # CAPTCHA front-end assets (missing => blank view)
+ios/Frameworks/dx-captcha.xcframework   # CAPTCHA core framework (dynamic, bitcode stripped)
+ios/Frameworks/DXCaptcha.bundle              # CAPTCHA front-end assets (missing => blank view)
 ```
 
 `ios/dxcaptcha_flutter.podspec` already takes care of:
@@ -258,26 +258,18 @@ device cannot connect to `apiServer` directly. Check connectivity or the private
 configuration.
 
 **iOS shows a blank (white) CAPTCHA area**
-The DingXiang SDK loads `DXCaptcha.bundle` from the app bundle root
-(`[NSBundle mainBundle]`). If the bundle is missing the WKWebView loads an empty page and
-the area stays white. Verify the bundle exists in the built app:
+The SDK loads `DXCaptcha.bundle` from the app bundle root (`[NSBundle mainBundle]`); if it
+is missing the web view renders an empty page. Verify it exists in the built app:
 
 ```bash
 ls build/ios/iphoneos/Runner.app/DXCaptcha.bundle
 ```
 
-If it is missing (e.g. it ended up inside `Frameworks/dxcaptcha_flutter.framework/`), the
-plugin podspec must declare `static_framework = true` (already set) — then re-run
-`pod install` and rebuild. The plugin also reports `sdk_resource_missing` when the bundle
-is absent, so check the error log for a faster diagnosis.
-
-Another common trigger of the `load_fail` event is a missing `protocol` config: it is
-required for iOS SDK versions below v5.4.21 (the bundled SDK is v5.4.18r); without it the
-SDK may request resources over `http`, which gets blocked by ATS. The plugin injects
-`https:` by default; override it via `extra: {'protocol': 'https:'}` if needed.
-
-**iOS linker error `Undefined symbol: _OBJC_CLASS_$_DXCaptchaViewV5`**
-See "Path issue with symlinked plugins" above.
+The podspec sets `static_framework = true` so the bundle lands in the app root — if it is
+missing, re-run `pod install` and rebuild. The plugin reports `sdk_resource_missing` when
+the bundle is absent. A `load_fail` event can also come from a missing `protocol` config,
+required by iOS SDK below v5.4.21 (bundled: v5.4.18r); the plugin injects `https:` by
+default, override via `extra: {'protocol': 'https:'}` if needed.
 
 ## License
 
