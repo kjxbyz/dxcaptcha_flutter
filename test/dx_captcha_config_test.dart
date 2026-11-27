@@ -66,12 +66,12 @@ void main() {
     test('语言枚举序列化为 SDK 取值', () {
       expect(DxCaptchaLanguage.zh.value, 'cn');
       expect(DxCaptchaLanguage.en.value, 'en');
-      expect(DxCaptchaLanguage.yue.value, 'yue');
+      expect(DxCaptchaLanguage.yue.value, 'cn_hk');
       const DxCaptchaConfig config = DxCaptchaConfig(
         appId: 'app-id',
         language: DxCaptchaLanguage.yue,
       );
-      expect(config.toMap()['language'], 'yue');
+      expect(config.toMap()['language'], 'cn_hk');
     });
 
     test('copyWith 可覆盖 enableRiskSdk', () {

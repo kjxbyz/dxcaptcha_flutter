@@ -6,8 +6,8 @@ enum DxCaptchaLanguage {
   /// 英文（SDK 取值 `en`）。
   en('en'),
 
-  /// 粤语（SDK 取值 `yue`）。
-  yue('yue');
+  /// 粤语 / 繁体中文（香港）（SDK 取值 `cn_hk`）。
+  yue('cn_hk');
 
   const DxCaptchaLanguage(this.value);
 
