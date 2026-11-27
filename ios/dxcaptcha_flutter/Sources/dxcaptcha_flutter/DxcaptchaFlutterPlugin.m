@@ -24,7 +24,8 @@ static NSSet<NSString *> *DxCaptchaAllowedConfigKeys(void) {
       @"appId", @"apiServer", @"isSaaS", @"language", @"customStyle",
       @"customLanguage", @"cacheStorage", @"timeout", @"showVoice", @"uid",
       @"ua_js", @"captchaJS", @"constID_js", @"keyURL", @"logoServer",
-      @"constIDServer", @"corsBaseURL", @"protocol"
+      @"constIDServer", @"corsBaseURL", @"protocol",
+      @"DXKeyRiskEnable", @"wait_for_const_id_sdk"
     ]];
   });
   return keys;
@@ -165,6 +166,21 @@ static const CGFloat kDxCaptchaNativeHeight = 335.0;
   // 插件内置的 dx-captcha 为 v5.4.18r，因此这里默认补齐 https。
   if (config[@"protocol"] == nil) {
     config[@"protocol"] = @"https:";
+  }
+  // 与 Android 端对齐：enableRiskSdk 是插件层开关（不在 SDK 白名单键内，已被
+  // DxCaptchaFilterConfig 过滤），这里把它映射成 SDK 认识的键。默认 false 时
+  // 通知 SDK 不加载设备指纹，并让服务端不等待设备指纹（最小化使用）。
+  // 用户通过 extra 显式传入同名键时，上面白名单已放行，以传入值为准。
+  BOOL enableRiskSdk = [_config[@"enableRiskSdk"] isKindOfClass:[NSNumber class]]
+                           ? [_config[@"enableRiskSdk"] boolValue]
+                           : NO;
+  if (!enableRiskSdk) {
+    if (config[@"DXKeyRiskEnable"] == nil) {
+      config[@"DXKeyRiskEnable"] = @NO;
+    }
+    if (config[@"wait_for_const_id_sdk"] == nil) {
+      config[@"wait_for_const_id_sdk"] = @NO;
+    }
   }
   NSString *appId = config[@"appId"];
   if (![appId isKindOfClass:[NSString class]] || appId.length == 0) {

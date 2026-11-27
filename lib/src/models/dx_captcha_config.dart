@@ -100,9 +100,9 @@ class DxCaptchaConfig {
 
   /// 是否加载顶象设备指纹（风控）SDK，默认 `false`（最小化使用）。
   ///
-  /// 设为 `false` 时 Android 端自动传入 `DXKeyRiskEnable=false` 与
-  /// `wait_for_const_id_sdk=false`（通知服务端不等待设备指纹），并且跳过
-  /// `setAllowPrivacyList` 调用，无需在工程中集成 `dx-risk-*.aar`；
+  /// 设为 `false` 时两端自动传入 `DXKeyRiskEnable=false` 与
+  /// `wait_for_const_id_sdk=false`（通知服务端不等待设备指纹）；Android 端
+  /// 还会跳过 `setAllowPrivacyList` 调用，无需在工程中集成 `dx-risk-*.aar`；
   /// 代价是失去设备指纹带来的安全增强能力。
   ///
   /// 设为 `true` 时需要在插件 `android/libs/` 中提供 `dx-risk-*.aar`
