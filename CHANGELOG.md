@@ -1,5 +1,13 @@
 # ChangeLog
 
+## 0.0.2-dev.2
+
+* iOS：内置 `dx-captcha.xcframework` 逐架构剥离 `__LLVM` bitcode，规避 App Store
+  Connect 上传校验 90482（contains bitcode）
+* iOS：`enableRiskSdk=false` 时自动传入 `DXKeyRiskEnable=false` 与
+  `wait_for_const_id_sdk=false`，与 Android 端对齐（通知服务端不等待设备指纹）
+* 修正粤语（香港繁体）SDK 语言取值为 `cn_hk`，枚举名 `DxCaptchaLanguage.yue` 保持不变
+
 ## 0.0.2-dev.1
 
 * 移除 Web 平台支持
